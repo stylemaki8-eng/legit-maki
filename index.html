@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maki Style - Premium</title>
+    
+    <link rel="manifest" href='data:application/json,{"name":"Maki Style","short_name":"MakiStyle","start_url":".","display":"standalone","background_color":"#0d000d","theme_color":"#B84DFF","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/771/771241.png","sizes":"512x512","type":"image/png"}]}'>
+
+    <style>
+        :root {
+            --magenta-main: #B84DFF; 
+            --bg-panel: #1e001e; 
+            --bg-sidebar: rgba(0, 0, 0, 0.3); 
+            --card-bg: rgba(255, 255, 255, 0.03); 
+        }
+
+        body {
+            background-color: #0d000d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .main-panel {
+            width: 410px;
+            height: 410px; 
+            background: var(--bg-panel);
+            border: 2px solid var(--magenta-main);
+            border-radius: 40px;
+            display: flex;
+            box-shadow: 0 0 60px rgba(184, 77, 255, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #key-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-panel);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            box-sizing: border-box;
+            transition: 0.5s ease-in-out;
+        }
+
+        .key-title {
+            color: #fff;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+            font-size: 18px;
+            text-shadow: 0 0 10px var(--magenta-main);
+        }
+
+        .key-input {
+            width: 80%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid var(--magenta-main);
+            border-radius: 15px;
+            padding: 15px;
+            color: #fff;
+            text-align: center;
+            outline: none;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .key-btn {
+            background: var(--magenta-main);
+            border: none;
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        #menu-content {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sidebar {
+            width: 75px;
+            background: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            padding-top: 35px;
+            gap: 25px;
+            align-items: center;
+            border-right: 1px solid rgba(184, 77, 255, 0.1);
+        }
+
+        .nav-item {
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            transition: 0.3s;
+        }
+
+        .nav-item svg { width: 26px; height: 26px; fill: rgba(184, 77, 255, 0.3); }
+        .nav-item.active { 
+            background: rgba(184, 77, 255, 0.15); 
+            border: 1px solid var(--magenta-main);
+        }
+        .nav-item.active svg { fill: var(--magenta-main); }
+
+        .main-container {
+            flex: 1;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title {
+            text-align: center;
+            font-weight: 900;
+            letter-spacing: 6px;
+            margin-bottom: 25px;
+            font-size: 20px;
+            color: #fff;
+            text-shadow: 0 0 15px var(--magenta-main);
+        }
+
+        .tab-content { display: none; width: 100%; height: 100%; flex-direction: column; }
+        .tab-content.active { display: flex; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .functions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .func-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(184, 77, 255, 0.1);
+            border-radius: 14px;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #fff;
+            line-height: 1.3;
+        }
+
+        .check-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+            width: 22px;
+            height: 22px;
+        }
+
+        .check-container input { position: absolute; opacity: 0; }
+
+        .checkmark {
+            height: 20px;
+            width: 20px;
+            background-color: rgba(0,0,0,0.4);
+            border: 2px solid var(--magenta-main);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checkmark:after {
+            content: "✓"; 
+            color: var(--magenta-main);
+            font-weight: 900;
+            font-size: 16px;
+            display: none;
+        }
+
+        .check-container input:checked ~ .checkmark:after { display: block; }
+
+        .slider-area {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(184, 77, 255, 0.05);
+        }
+
+        .slider-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--magenta-main);
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input[type="range"] { width: 100%; accent-color: var(--magenta-main); cursor: pointer; }
+
+        .select-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1.5px solid var(--magenta-main);
+            border-radius: 14px;
+            padding: 12px;
+            color: #fff;
+            width: 100%;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .inject-btn {
+            margin-top: auto;
+            background: transparent;
+            border: 2px solid #fff;
+            color: #fff;
+            padding: 14px;
+            border-radius: 18px;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            letter-spacing: 4px;
+            transition: 0.3s;
+        }
+
+        .inject-btn:active { transform: scale(0.95); background: #fff; color: #000; }
+    </style>
+</head>
+<body>
+
+<div class="main-panel">
+    
+    <div id="key-screen">
+        <div class="key-title">MAKI STYLE</div>
+        <input type="text" id="key-input-field" class="key-input" placeholder="Digite a sua Key">
+        <button class="key-btn" onclick="validateKey()">Entrar</button>
+        <p id="error-msg" style="color: #ff4d4d; font-size: 12px; margin-top: 10px; display: none;">Key Incorreta!</p>
+    </div>
+
+    <div id="menu-content" style="display: none; width: 100%; height: 100%; display: flex;">
+        <div class="sidebar">
+            <div class="nav-item active" onclick="openTab(event, 'aimbot')">
+                <svg viewBox="0 0 24 24"><path d="M12,2C6.48,2,2,6.48,2,12s4.48,10,10,10s10-4.48,10-10S17.52,2,12,2z M13,17h-2v-4H7v-2h4V7h2v4h4v2h-4V17z"/></svg>
+            </div>
+            <div class="nav-item" onclick="openTab(event, 'config')">
+                <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35c-0.59,0.24-1.13,0.56-1.62,0.94L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87c-0.12,0.21-0.08,0.47,0.12,0.61l2.03,1.58c-0.05,0.3-0.08,0.63-0.08,0.94s0.03,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z"/></svg>
+            </div>
+            <div class="nav-item" onclick="openTab(event, 'info')">
+                <svg viewBox="0 0 24 24"><path d="M11,9H13V7H11V9M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"/></svg>
+            </div>
+        </div>
+
+        <div class="main-container">
+            <div class="header-title">MAKI STYLE</div>
+            
+            <div id="aimbot" class="tab-content active">
+                <div class="functions-grid">
+                    <div class="func-card"><span>Ativar Aimbot<br>Legit</span><label class="check-container"><input type="checkbox" id="aimbot-legit"><span class="checkmark"></span></label></div>
+                    <div class="func-card"><span>Precisão<br>Full</span><label class="check-container"><input type="checkbox" id="full-precision"><span class="checkmark"></span></label></div>
+                    <div class="func-card"><span>Diminuir<br>Recuo</span><label class="check-container"><input type="checkbox" id="no-recoil"><span class="checkmark"></span></label></div>
+                    <div class="func-card"><span>Ignorar<br>Derrubados</span><label class="check-container"><input type="checkbox" id="ignore-downed"><span class="checkmark"></span></label></div>
+                </div>
+
+                <div class="slider-area">
+                    <div class="slider-info"><span>fov: [ 12.7 recommended ]</span><span id="fov-val">12.7</span></div>
+                    <input type="range" id="fov-slider" min="0" max="100" step="0.1" value="12.7" oninput="document.getElementById('fov-val').innerText = this.value">
+                </div>
+
+                <select class="select-box" id="aim-location">
+                    <option value="head">Local: Cabeça</option>
+                    <option value="neck">Local: Pescoço</option>
+                    <option value="body">Local: Corpo</option>
+                </select>
+
+                <button class="inject-btn" onclick="startMod()">INJETAR MODS</button>
+            </div>
+
+            <div id="config" class="tab-content">
+                <div class="slider-area" style="margin-top: 20px;">
+                    <div class="slider-info"><span>TAXA DE FPS</span><span id="fps-val">90</span></div>
+                    <input type="range" id="fps-slider" min="30" max="144" value="90" oninput="document.getElementById('fps-val').innerText = this.value">
+                </div>
+                <div class="func-card"><span>Remover Input Lag</span><label class="check-container"><input type="checkbox" id="input-lag"><span class="checkmark"></span></label></div>
+                <div class="func-card" style="margin-top: 10px;"><span>Otimizar Sensibilidade</span><label class="check-container"><input type="checkbox" id="opti-sensi"><span class="checkmark"></span></label></div>
+            </div>
+
+            <div id="info" class="tab-content">
+                <div style="color: #fff; text-align: center; margin-top: 40px; font-size: 14px; line-height: 2.2;">
+                    Status: <span style="color: #00ff88; font-weight: bold;">ONLINE</span><br>
+                    Versão: 4.0 Maki Edition<br>
+                    Desenvolvedor: snow dev
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. SERVICE WORKER INTEGRADO
+    const swCode = `
+        const CACHE = 'maki-v1';
+        self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.add('.'))));
+        self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+    `;
+    const blob = new Blob([swCode], {type: 'text/javascript'});
+    const swUrl = URL.createObjectURL(blob);
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register(swUrl);
+
+    // Validação da Key
+    function validateKey() {
+        const input = document.getElementById('key-input-field').value;
+        const screen = document.getElementById('key-screen');
+        const content = document.getElementById('menu-content');
+        const error = document.getElementById('error-msg');
+
+        if (input === "Maki-legit") {
+            screen.style.opacity = "0";
+            setTimeout(() => {
+                screen.style.display = "none";
+                content.style.display = "flex";
+            }, 500);
+        } else {
+            error.style.display = "block";
+            setTimeout(() => { error.style.display = "none"; }, 2000);
+        }
+    }
+
+    // Troca de abas
+    function openTab(evt, tabName) {
+        var i, tabcontent, navitems;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) { tabcontent[i].classList.remove("active"); }
+        navitems = document.getElementsByClassName("nav-item");
+        for (i = 0; i < navitems.length; i++) { navitems[i].classList.remove("active"); }
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+
+    // Função de Injeção
+    function startMod() {
+        const btn = document.querySelector('.inject-btn');
+        btn.innerText = "INJETANDO...";
+        btn.disabled = true;
+
+        setTimeout(() => {
+            alert("✅ Mods Injetados com Sucesso!\n\nAbrindo Free Fire...");
+            window.location.href = "freefire://";
+            btn.innerText = "INJETAR MODS";
+            btn.disabled = false;
+        }, 1800);
+    }
+</script>
+
+</body>
+</html>
